@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎓 Student Networking Portal</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      margin: 0; padding: 0;
+      background: #f9faff; color: #222;
+    }
+    h2 {
+      color: #004aad; text-align: center;
+      margin: 1.5rem 0; font-size: 2rem;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(90deg, #6a11cb, #2575fc);
+      color: white; padding: 1rem 2rem;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      position: sticky; top: 0; z-index: 1000;
+    }
+    header h1 { margin: 0; font-size: 1.6rem; letter-spacing: 1px; }
+    nav a {
+      margin: 0.3rem; color: white; text-decoration: none;
+      font-weight: 600; padding: 0.4rem 0.8rem; border-radius: 20px;
+      transition: background 0.3s, transform 0.2s;
+    }
+    nav a:hover {
+      background: rgba(255,255,255,0.25); transform: scale(1.05);
+    }
+
+    /* Section switching */
+    section { display: none; padding: 2rem 1.5rem; }
+    section:target { display: block; animation: fadeIn 0.6s ease; }
+    #home { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Banner */
+    .banner {
+      width: 100%; height: 250px; border-radius: 15px;
+      margin-bottom: 2rem; background-size: cover;
+      background-position: center; display: flex;
+      align-items: center; justify-content: center;
+      color: white; font-size: 2rem; font-weight: bold;
+      text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    }
+
+    /* Grid & Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.8rem; padding: 0 1rem;
+    }
+    .card {
+      background: white; border-radius: 20px; padding: 1.5rem;
+      box-shadow: 0 6px 25px rgba(0,0,0,0.12); text-align: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+    }
+    .card img { width: 90px; margin-bottom: 1rem; }
+    .card h3 { color: #2575fc; margin: 0.5rem 0; }
+
+    /* Search bar */
+    .search-bar {
+      text-align: center; margin-bottom: 1.5rem;
+    }
+    .search-bar input {
+      width: 80%; max-width: 400px;
+      padding: 0.6rem 1rem; border: 2px solid #2575fc;
+      border-radius: 25px; font-size: 1rem;
+    }
+
+    /* Timer */
+    .timer {
+      font-size: 2.5rem; font-weight: bold;
+      color: #2575fc; text-align: center;
+      border: 2px dashed #2575fc;
+      display: inline-block; padding: 1rem 2rem;
+      border-radius: 15px; margin-top: 1rem;
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(37,117,252,0.5); }
+      100% { box-shadow: 0 0 0 20px rgba(37,117,252,0); }
+    }
+
+    /* Leaderboard */
+    .leaderboard {
+      margin: 2rem auto; max-width: 600px;
+      background: white; border-radius: 15px;
+      padding: 1.5rem; box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    }
+    .leaderboard h3 { margin-top: 0; color: #6a11cb; }
+    .leaderboard ul { list-style: none; padding: 0; margin: 0; }
+    .leaderboard li {
+      padding: 0.7rem; margin: 0.3rem 0;
+      background: #f0f4ff; border-radius: 10px;
+      display: flex; justify-content: space-between;
+      font-weight: 500;
+    }
+    .badge { background: gold; padding: 0.2rem 0.6rem;
+      border-radius: 10px; font-size: 0.9rem; }
+
+    /* Footer */
+    footer {
+      text-align: center; padding: 1.2rem;
+      background: linear-gradient(90deg, #2575fc, #6a11cb);
+      color: white; margin-top: 3rem;
+      border-radius: 15px 15px 0 0;
+    }
+
+    /* Textareas & inputs inside cards */
+    textarea, input[type="file"], input[type="text"] {
+      margin-top: 10px;
+    }
+    button {
+      background: #2575fc;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 0.6rem 1.2rem;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #6a11cb;
+    }
+    .output {
+      margin-top: 10px;
+      background: #f0f4ff;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: left;
+      font-size: 0.9rem;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🎓 Student Networking Portal</h1>
+    <nav>
+      <a href="#home">Dashboard</a>
+      <a href="#spaces">Spaces</a>
+      <a href="#resources">Resources</a>
+      <a href="#focus">Focus Mode</a>
+      <a href="#mentors">Mentors</a>
+      <a href="#events">Events</a>
+      <a href="#gamify">Gamification</a>
+      <a href="#settings">Settings</a>
+    </nav>
+  </header>
+
+  <!-- Dashboard -->
+  <section id="home">
+    <div class="banner" style="background-image:url('https://images.unsplash.com/photo-1503676260728-1c00da094a0b');">
+      Distraction Free Global Collaborative 
+    </div>
+    <h2>Dashboard</h2>
+    <div class="grid">
+      <a href="#spaces" class="card">
+        <img src="https://img.icons8.com/color/96/groups.png" alt="">
+        <h3>📚 Spaces</h3><p>Join clubs, projects, study groups.</p>
+      </a>
+      <a href="#resources" class="card">
+        <img src="https://img.icons8.com/color/96/documents.png" alt="">
+        <h3>📂 Resources</h3><p>Upload and search documents.</p>
+      </a>
+      <a href="#focus" class="card">
+        <img src="https://img.icons8.com/color/96/hourglass-sand.png" alt="">
+        <h3>⏳ Focus Mode</h3><p>Stay productive with timers.</p>
+      </a>
+      <a href="#events" class="card">
+        <img src="https://img.icons8.com/color/96/calendar.png" alt="">
+        <h3>📅 Events</h3><p>Hackathons & workshops.</p>
+      </a>
+      <a href="#gamify" class="card">
+        <img src="https://img.icons8.com/color/96/prize.png" alt="">
+        <h3>🎖 Gamification</h3><p>Badges & Leaderboards.</p>
+      </a>
+      <a href="#settings" class="card">
+        <img src="https://img.icons8.com/color/96/settings.png" alt="">
+        <h3>⚙ Settings</h3><p>Manage profile & preferences.</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- Resources -->
+  <section id="resources">
+    <div class="banner" style="background-image:url('https://images.unsplash.com/photo-1522202176988-66273c2fd55f');">
+      Knowledge at Your Fingertips
+    </div>
+    <h2>📂 Upload & Study Tools</h2>
+    <div class="search-bar">
+      <input type="text" placeholder="🔍 Search for resources...">
+    </div>
+    <div class="grid">
+      <!-- Upload Notes -->
+      <div class="card">
+        <h3>📄 Upload Notes</h3>
+        <p>Drag & drop your PDF/Docs here.</p>
+        <input type="file" accept=".pdf,.doc,.docx,.txt">
+      </div>
+
+      <!-- Summarization -->
+      <div class="card">
+        <h3>📝 Summarize Documents</h3>
+        <textarea id="summaryInput" placeholder="Paste text to summarize..." rows="4" style="width:100%;"></textarea>
+        <button onclick="summarize()">Summarize</button>
+        <div id="summaryOutput" class="output"></div>
+      </div>
+
+      <!-- Q&A -->
+      <div class="card">
+        <h3>❓ Ask Questions</h3>
+        <input type="text" id="questionInput" placeholder="Enter your question..." style="width:100%;">
+        <button onclick="answer()">Ask</button>
+        <div id="answerOutput" class="output"></div>
+      </div>
+
+      <!-- Flashcards -->
+      <div class="card">
+        <h3>🎴 Flashcard Generator</h3>
+        <textarea id="flashInput" placeholder="Paste your notes..." rows="4" style="width:100%;"></textarea>
+        <button onclick="generateFlashcards()">Generate Flashcards</button>
+        <div id="flashOutput" class="output"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Focus Mode -->
+  <section id="focus">
+    <div class="banner" style="background-image:url('https://images.unsplash.com/photo-1529070538774-1843cb3265df');">
+      Stay Focused
+    </div>
+    <h2>⏳ Focus Mode</h2>
+    <p style="text-align:center;">Your 25-Minute Productivity Timer:</p>
+    <div class="timer">25:00</div>
+  </section>
+
+  <!-- Mentors -->
+  <section id="mentors">
+    <div class="banner" style="background-image:url('https://images.unsplash.com/photo-1551836022-4c4c79ecde16');">
+      Connect with Mentors
+    </div>
+    <h2>🧑‍🏫 Mentor Connect</h2>
+    <div class="grid">
+      <div class="card"><h3>Dr. A Sharma</h3><p>AI Research Mentor</p></div>
+      <div class="card"><h3>Riya Patel</h3><p>Web Dev Mentor</p></div>
+    </div>
+  </section>
+
+  <!-- Events -->
+  <section id="events">
+    <div class="banner" style="background-image:url('https://images.unsplash.com/photo-1504384308090-c894fdcc538d');">
+      Upcoming Events
+    </div>
+    <h2>📅 Events</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Hackathon 2025</h3>
+        <p>Date: 12–14 Sept<br>Location: Online</p>
+        <button>Register</button>
+      </div>
+      <div class="card">
+        <h3>ML Workshop</h3>
+        <p>Date: 20 Sept<br>Location: IIT Campus</p>
+        <button>Register</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Gamification -->
+  <section id="gamify">
+    <div class="banner" style="background-image:url('https://images.unsplash.com/photo-1508780709619-79562169bc64');">
+      Gamified Engagement
+    </div>
+    <h2>🎖 Leaderboard & Badges</h2>
+    <div class="leaderboard">
+      <h3>🏆 Top Contributors</h3>
+      <ul>
+        <li>Priya <span class="badge">Gold</span></li>
+        <li>Rahul <span class="badge" style="background:silver;">Silver</span></li>
+        <li>Ananya <span class="badge" style="background:#cd7f32;">Bronze</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section id="settings">
+    <div class="banner" style="background-image:url('https://images.unsplash.com/photo-1521737604893-d14cc237f11d');">
+      Manage Settings
+    </div>
+    <h2>⚙ Settings</h2>
+    <div class="grid">
+      <div class="card"><h3>👤 Profile</h3><p>Update name, email, password.</p></div>
+      <div class="card"><h3>🔔 Notifications</h3><p>Choose what alerts you want.</p></div>
+      <div class="card"><h3>🎨 Theme</h3><p>Switch between light/dark.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 Student Networking Portal | Learn Together, Distraction-Free</p>
+  </footer>
+
+  <script>
+    function summarize() {
+      let text = document.getElementById("summaryInput").value;
+      let output = document.getElementById("summaryOutput");
+      if (text.trim() === "") {
+        output.innerHTML = "⚠ Please paste some text.";
+      } else {
+        let words = text.split(" ");
+        output.innerHTML = "📌 Summary: " + words.slice(0, 20).join(" ") + (words.length > 20 ? "..." : "");
+      }
+      output.style.display = "block";
+    }
+
+    function answer() {
+      let q = document.getElementById("questionInput").value;
+      let output = document.getElementById("answerOutput");
+      if (q.trim() === "") {
+        output.innerHTML = "⚠ Please enter a question.";
+      } else {
+        output.innerHTML = "💡 Suggested Answer: This is a placeholder answer for '" + q + "'.";
+      }
+      output.style.display = "block";
+    }
+
+    function generateFlashcards() {
+      let notes = document.getElementById("flashInput").value;
+      let output = document.getElementById("flashOutput");
+      if (notes.trim() === "") {
+        output.innerHTML = "⚠ Please enter some notes.";
+      } else {
+        let sentences = notes.split(".");
+        output.innerHTML = "<b>Generated Flashcards:</b><br>";
+        sentences.forEach((s, i) => {
+          if (s.trim() !== "") {
+            output.innerHTML += "🃏 Card " + (i+1) + ": " + s.trim() + "<br>";
+          }
+        });
+      }
+      output.style.display = "block";
+    }
+  </script>
+</body>
+</html>

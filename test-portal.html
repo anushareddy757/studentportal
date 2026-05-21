@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal - Automated Testing</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2575fc;
+            text-align: center;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .test-section h3 {
+            color: #333;
+            margin-top: 0;
+        }
+        .test-result {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            font-family: monospace;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        .loading {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        button {
+            background: #2575fc;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #6a11cb;
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-success { background: #28a745; }
+        .status-error { background: #dc3545; }
+        .status-loading { background: #ffc107; }
+        .status-pending { background: #6c757d; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Student Portal - Automated Testing Suite</h1>
+        
+        <div class="test-section">
+            <h3>🔧 Test Controls</h3>
+            <button onclick="runAllTests()">Run All Tests</button>
+            <button onclick="clearResults()">Clear Results</button>
+            <button onclick="testBackendConnection()">Test Backend Connection</button>
+            <button onclick="testAuthentication()">Test Authentication</button>
+        </div>
+
+        <div class="test-section">
+            <h3><span id="backend-status" class="status-indicator status-pending"></span>Backend Connection Test</h3>
+            <div id="backend-results"></div>
+        </div>
+
+        <div class="test-section">
+            <h3><span id="auth-status" class="status-indicator status-pending"></span>Authentication Tests</h3>
+            <div id="auth-results"></div>
+        </div>
+
+        <div class="test-section">
+            <h3><span id="api-status" class="status-indicator status-pending"></span>API Endpoint Tests</h3>
+            <div id="api-results"></div>
+        </div>
+
+        <div class="test-section">
+            <h3><span id="frontend-status" class="status-indicator status-pending"></span>Frontend Integration Tests</h3>
+            <div id="frontend-results"></div>
+        </div>
+
+        <div class="test-section">
+            <h3>📊 Test Summary</h3>
+            <div id="test-summary">
+                <p>Click "Run All Tests" to start testing</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="api.js"></script>
+    <script>
+        let testResults = {
+            backend: { passed: 0, failed: 0, tests: [] },
+            auth: { passed: 0, failed: 0, tests: [] },
+            api: { passed: 0, failed: 0, tests: [] },
+            frontend: { passed: 0, failed: 0, tests: [] }
+        };
+
+        function updateStatusIndicator(section, status) {
+            const indicator = document.getElementById(`${section}-status`);
+            indicator.className = `status-indicator status-${status}`;
+        }
+
+        function addResult(section, test, success, message, details = '') {
+            const container = document.getElementById(`${section}-results`);
+            const resultDiv = document.createElement('div');
+            resultDiv.className = `test-result ${success ? 'success' : 'error'}`;
+            resultDiv.innerHTML = `
+                <strong>${success ? '✅' : '❌'} ${test}</strong><br>
+                ${message}
+                ${details ? `<br><small>${details}</small>` : ''}
+            `;
+            container.appendChild(resultDiv);
+
+            // Update test results
+            if (success) {
+                testResults[section].passed++;
+            } else {
+                testResults[section].failed++;
+            }
+            testResults[section].tests.push({ test, success, message });
+
+            updateTestSummary();
+        }
+
+        function addInfo(section, message) {
+            const container = document.getElementById(`${section}-results`);
+            const resultDiv = document.createElement('div');
+            resultDiv.className = 'test-result info';
+            resultDiv.innerHTML = `ℹ️ ${message}`;
+            container.appendChild(resultDiv);
+        }
+
+        function addLoading(section, message) {
+            const container = document.getElementById(`${section}-results`);
+            const resultDiv = document.createElement('div');
+            resultDiv.className = 'test-result loading';
+            resultDiv.innerHTML = `⏳ ${message}`;
+            container.appendChild(resultDiv);
+            return resultDiv;
+        }
+
+        function updateTestSummary() {
+            const summary = document.getElementById('test-summary');
+            const totalPassed = Object.values(testResults).reduce((sum, section) => sum + section.passed, 0);
+            const totalFailed = Object.values(testResults).reduce((sum, section) => sum + section.failed, 0);
+            const totalTests = totalPassed + totalFailed;
+
+            summary.innerHTML = `
+                <div class="test-result ${totalFailed === 0 && totalTests > 0 ? 'success' : totalFailed > 0 ? 'error' : 'info'}">
+                    <strong>Total Tests: ${totalTests}</strong><br>
+                    ✅ Passed: ${totalPassed}<br>
+                    ❌ Failed: ${totalFailed}<br>
+                    Success Rate: ${totalTests > 0 ? Math.round((totalPassed / totalTests) * 100) : 0}%
+                </div>
+            `;
+        }
+
+        function clearResults() {
+            ['backend', 'auth', 'api', 'frontend'].forEach(section => {
+                document.getElementById(`${section}-results`).innerHTML = '';
+                updateStatusIndicator(section, 'pending');
+                testResults[section] = { passed: 0, failed: 0, tests: [] };
+            });
+            updateTestSummary();
+        }
+
+        async function testBackendConnection() {
+            updateStatusIndicator('backend', 'loading');
+            const loadingDiv = addLoading('backend', 'Testing backend connection...');
+
+            try {
+                // Test basic connection
+                const response = await fetch('http://localhost:3000/api/health', {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                loadingDiv.remove();
+
+                if (response.ok) {
+                    addResult('backend', 'Server Connection', true, 'Backend server is running and accessible');
+                    updateStatusIndicator('backend', 'success');
+                } else {
+                    addResult('backend', 'Server Connection', false, `Server responded with status: ${response.status}`);
+                    updateStatusIndicator('backend', 'error');
+                }
+            } catch (error) {
+                loadingDiv.remove();
+                addResult('backend', 'Server Connection', false, 'Cannot connect to backend server', error.message);
+                updateStatusIndicator('backend', 'error');
+            }
+
+            // Test CORS
+            try {
+                const corsTest = await fetch('http://localhost:3000/api/auth/test', {
+                    method: 'OPTIONS'
+                });
+                addResult('backend', 'CORS Configuration', true, 'CORS is properly configured');
+            } catch (error) {
+                addResult('backend', 'CORS Configuration', false, 'CORS may not be configured', error.message);
+            }
+        }
+
+        async function testAuthentication() {
+            updateStatusIndicator('auth', 'loading');
+            
+            // Test registration
+            const testUser = {
+                name: 'Test User',
+                email: `test${Date.now()}@example.com`,
+                username: `testuser${Date.now()}`,
+                phone: '1234567890',
+                password: 'testpass123'
+            };
+
+            try {
+                addLoading('auth', 'Testing user registration...');
+                const registerResult = await api.register(testUser);
+                addResult('auth', 'User Registration', true, 'User registration successful');
+
+                // Test login with the registered user
+                addLoading('auth', 'Testing user login...');
+                const loginResult = await api.login({
+                    username: testUser.username,
+                    password: testUser.password
+                });
+                addResult('auth', 'User Login', true, 'User login successful');
+
+                // Test token validation
+                if (api.isAuthenticated()) {
+                    addResult('auth', 'Token Management', true, 'JWT token stored and validated');
+                } else {
+                    addResult('auth', 'Token Management', false, 'JWT token not properly stored');
+                }
+
+                updateStatusIndicator('auth', 'success');
+            } catch (error) {
+                addResult('auth', 'Authentication Flow', false, 'Authentication test failed', error.message);
+                updateStatusIndicator('auth', 'error');
+            }
+        }
+
+        async function testAPIEndpoints() {
+            updateStatusIndicator('api', 'loading');
+
+            const endpoints = [
+                { name: 'Get Resources', method: 'getResources' },
+                { name: 'Get Spaces', method: 'getSpaces' },
+                { name: 'Get Events', method: 'getEvents' },
+                { name: 'Get Mentors', method: 'getMentors' },
+                { name: 'Get Leaderboard', method: 'getLeaderboard' }
+            ];
+
+            for (const endpoint of endpoints) {
+                try {
+                    addLoading('api', `Testing ${endpoint.name}...`);
+                    await api[endpoint.method]();
+                    addResult('api', endpoint.name, true, `${endpoint.name} endpoint working`);
+                } catch (error) {
+                    addResult('api', endpoint.name, false, `${endpoint.name} endpoint failed`, error.message);
+                }
+            }
+
+            updateStatusIndicator('api', testResults.api.failed === 0 ? 'success' : 'error');
+        }
+
+        async function testFrontendIntegration() {
+            updateStatusIndicator('frontend', 'loading');
+
+            // Test if required HTML files exist
+            const requiredFiles = ['login.html', 'register.html', 'hackvibe.html'];
+            
+            for (const file of requiredFiles) {
+                try {
+                    const response = await fetch(file, { method: 'HEAD' });
+                    if (response.ok) {
+                        addResult('frontend', `File: ${file}`, true, `${file} is accessible`);
+                    } else {
+                        addResult('frontend', `File: ${file}`, false, `${file} not found`);
+                    }
+                } catch (error) {
+                    addResult('frontend', `File: ${file}`, false, `Cannot access ${file}`, error.message);
+                }
+            }
+
+            // Test API service availability
+            if (typeof api !== 'undefined') {
+                addResult('frontend', 'API Service', true, 'API service loaded successfully');
+            } else {
+                addResult('frontend', 'API Service', false, 'API service not loaded');
+            }
+
+            // Test localStorage functionality
+            try {
+                localStorage.setItem('test', 'value');
+                localStorage.removeItem('test');
+                addResult('frontend', 'LocalStorage', true, 'LocalStorage is working');
+            } catch (error) {
+                addResult('frontend', 'LocalStorage', false, 'LocalStorage not available', error.message);
+            }
+
+            updateStatusIndicator('frontend', testResults.frontend.failed === 0 ? 'success' : 'error');
+        }
+
+        async function runAllTests() {
+            clearResults();
+            addInfo('backend', 'Starting comprehensive test suite...');
+
+            try {
+                await testBackendConnection();
+                await new Promise(resolve => setTimeout(resolve, 1000)); // Wait 1 second
+
+                await testAuthentication();
+                await new Promise(resolve => setTimeout(resolve, 1000));
+
+                await testAPIEndpoints();
+                await new Promise(resolve => setTimeout(resolve, 1000));
+
+                await testFrontendIntegration();
+
+                addInfo('frontend', 'All tests completed!');
+            } catch (error) {
+                addResult('frontend', 'Test Suite', false, 'Test suite encountered an error', error.message);
+            }
+        }
+
+        // Auto-run basic connection test on page load
+        window.addEventListener('load', () => {
+            addInfo('backend', 'Automated testing suite loaded. Click "Run All Tests" to begin.');
+            testBackendConnection();
+        });
+    </script>
+</body>
+</html>
